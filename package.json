@@ -1,0 +1,22 @@
+{
+  "name": "sentry-agent-trace-lab",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "RepoTriageAgent instrumented with real @sentry/node AI Agent Monitoring",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "node --import tsx --test tests/agent.test.mjs",
+    "trace:buggy": "tsx src/cli.ts --mode buggy",
+    "trace:fixed": "tsx src/cli.ts --mode fixed"
+  },
+  "dependencies": {
+    "@google/genai": "^3.12.0",
+    "@sentry/node": "^10.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.7.0"
+  }
+}

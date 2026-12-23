@@ -1,0 +1,114 @@
+diff --git a/src/routes/orders.ts b/src/routes/orders.ts
+index 4a2f8c1..9e3d7b2 100644
+--- a/src/routes/orders.ts
++++ b/src/routes/orders.ts
+@@ -1,44 +1,41 @@
+ import type { Request, Response } from "express";
+ import { listOrdersByAccount, createOrderRecord } from "../services/orders.js";
+ 
+ export async function getOrdersHandler(req: Request, res: Response) {
+-  const userId = String(req.query.user_id ?? "");
+-  const tenantId = String(req.header("x-tenant-id") ?? "");
+-  if (!userId || !tenantId) {
+-    return res.status(400).json({ error: "user_id and x-tenant-id are required" });
++  const accountId = String(req.query.account_id ?? "");
++  if (!accountId) {
++    return res.status(400).json({ error: "account_id is required" });
+   }
+ 
+-  const orders = await listOrdersByAccount(userId, tenantId);
++  const orders = await listOrdersByAccount(accountId);
+   return res.status(200).json({
+     items: orders.map((order) => ({
+       id: order.id,
+-      user_id: order.ownerId,
++      account_id: order.ownerId,
+       total_cents: order.totalCents,
+       currency: order.currency,
+       status: order.status,
+       created_at: order.createdAt.toISOString(),
+     })),
+   });
+ }
+ 
+ export async function createOrderHandler(req: Request, res: Response) {
+-  const { user_id, sku, quantity } = req.body ?? {};
+-  const idempotencyKey = req.header("idempotency-key");
+-  if (!user_id || !idempotencyKey) {
+-    return res.status(400).json({ error: "user_id and idempotency-key required" });
++  const { account_id, sku, quantity } = req.body ?? {};
++  if (!account_id || !sku) {
++    return res.status(400).json({ error: "account_id and sku required" });
+   }
+ 
+-  const order = await createOrderRecord({
+-    ownerId: String(user_id),
+-    sku: String(sku),
+-    quantity: Number(quantity ?? 1),
+-    idempotencyKey,
+-  });
++  const order = await createOrderRecord({
++    ownerId: String(account_id),
++    sku: String(sku),
++    quantity: Number(quantity ?? 1),
++  });
+ 
+   return res.status(201).json({
+     id: order.id,
+-    user_id: order.ownerId,
++    account_id: order.ownerId,
+     status: order.status,
+   });
+ }
+diff --git a/src/types/order.ts b/src/types/order.ts
+index 1c7d419..6b5a902 100644
+--- a/src/types/order.ts
++++ b/src/types/order.ts
+@@ -1,9 +1,9 @@
+ export interface OrderDTO {
+   id: string;
+-  user_id: string;
++  account_id: string;
+   total_cents: number;
+   currency: "EUR" | "USD";
+   status: "pending" | "paid" | "refunded";
+   created_at: string;
+ }
+diff --git a/package.json b/package.json
+index 8e910a2..2d44c77 100644
+--- a/package.json
++++ b/package.json
+@@ -10,6 +10,7 @@
+   "dependencies": {
+     "axios": "0.21.1",
+     "express": "4.19.2",
+-    "lodash": "4.17.19"
++    "lodash": "4.17.20",
++    "zod": "3.23.8"
+   }
+ }
+diff --git a/package-lock.json b/package-lock.json
+index 7a11b02..d8f219e 100644
+--- a/package-lock.json
++++ b/package-lock.json
+@@ -12,7 +12,7 @@
+         "axios": "0.21.1",
+         "express": "4.19.2",
+-        "lodash": "4.17.19"
++        "lodash": "4.17.20",
++        "zod": "3.23.8"
+       }
+     },
+     "node_modules/lodash": {
+@@ -20,10 +20,14 @@
+       "version": "4.17.20",
+       "resolved": "https://registry.npmjs.org/lodash/-/lodash-4.17.20.tgz",
+       "integrity": "sha512-PlhdFcillOINfeV7Ni6oF1TAEayyZBoZ8bcsh6qAgODgSQ+MLFpGmL+CcPgxScc+F8NtjZ8pLE9uG3S+UNZ7Yw=="
+     },
++    "node_modules/zod": {
++      "version": "3.23.8",
++      "resolved": "https://registry.npmjs.org/zod/-/zod-3.23.8.tgz",
++      "integrity": "sha512-XBx9AXhXktjUqnepgTiE5flcKIYWi/rme0Eaj+5w0lftuGBq+jyRu/md4WnB+P1WhS6B+7uM1c+7V9w5z9A=="
++    }
+   }
+ }

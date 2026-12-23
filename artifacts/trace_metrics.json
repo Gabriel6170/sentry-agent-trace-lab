@@ -1,0 +1,204 @@
+{
+  "updatedAt": "2026-12-23T01:45:53.671Z",
+  "runs": {
+    "fixed": {
+      "mode": "fixed",
+      "llmMode": "live-gemini",
+      "model": "gemini-3.5-flash-lite",
+      "system": "gemini",
+      "conversationId": "repo-triage-d857f11a2102",
+      "traceIds": [
+        "e80437ce92ea42c89cd8e0975841473d",
+        "d2c6430725b64488b9fbd3dea10dcccc"
+      ],
+      "latencyMs": 4001,
+      "inputTokens": 1831,
+      "outputTokens": 759,
+      "totalTokens": 2590,
+      "lockfileBytesInPrompt": 0,
+      "brokenToolRetries": 0,
+      "toolCallsTotal": 3,
+      "toolErrorsTotal": 0,
+      "breakingChanges": [
+        {
+          "kind": "removed_required_parameter",
+          "location": "GET /v1/orders",
+          "detail": "Removed required query parameter 'user_id'",
+          "before": "query:user_id"
+        },
+        {
+          "kind": "removed_required_parameter",
+          "location": "GET /v1/orders",
+          "detail": "Removed required header parameter 'x-tenant-id'",
+          "before": "header:x-tenant-id"
+        },
+        {
+          "kind": "removed_required_parameter",
+          "location": "POST /v1/orders",
+          "detail": "Removed required header parameter 'idempotency-key'",
+          "before": "header:idempotency-key"
+        },
+        {
+          "kind": "request_field_rename",
+          "location": "POST /v1/orders requestBody",
+          "detail": "Field 'user_id' renamed to 'account_id'",
+          "before": "user_id",
+          "after": "account_id"
+        },
+        {
+          "kind": "response_field_rename",
+          "location": "POST /v1/orders response[201]",
+          "detail": "Field 'user_id' renamed to 'account_id'",
+          "before": "user_id",
+          "after": "account_id"
+        },
+        {
+          "kind": "response_field_rename",
+          "location": "components.schemas.Order",
+          "detail": "Field 'user_id' renamed to 'account_id'",
+          "before": "user_id",
+          "after": "account_id"
+        }
+      ],
+      "advisoryHits": [
+        {
+          "package": "axios",
+          "version": "0.21.1",
+          "id": "GHSA-cph5-m8f7-6c5x",
+          "severity": "moderate",
+          "summary": "Regular expression denial of service / SSRF header leak in axios < 0.21.2",
+          "patchedIn": "0.21.4"
+        },
+        {
+          "package": "lodash",
+          "version": "4.17.20",
+          "id": "GHSA-35jh-r3h4-6jhm",
+          "severity": "high",
+          "summary": "Command injection via template() in lodash < 4.17.21",
+          "patchedIn": "4.17.21"
+        }
+      ],
+      "rollbackPlan": "### Rollback Plan: Breaking Route & Vulnerability Reversion\n\nIf the deployment has already occurred or must be immediately reverted due to the breaking changes and dependency risks identified in the prior audit, execute the following steps:\n\n#### 1. Immediate Traffic Reversion\n* **Revert Deployment:** Roll back the service to the previous immutable release/tag prior to this PR.\n* **Client SDK / Integration Notice:** Notify downstream consumers immediately that `GET /v1/orders` and `POST /v1/orders` have reverted to expecting the previous contracts:\n  * **`GET /v1/orders`**: Restore required query parameter `user_id` and header parameter `x-tenant-id`; remove query parameter `account_id`. Restore response field `account_id` back to `user_id`.\n  * **`POST /v1/orders`**: Restore required header parameter `idempotency-key`. Restore request body and 201 response field `account_id` back to `user_id`.\n\n#### 2. Dependency Downgrade / Patch Fix\nIf rolling back the entire deployment is not immediately feasible, hotfix the dependencies in the current branch:\n* **`axios`**: Downgrade or pin `axios` to `< 0.21.1` temporarily or apply the patch upgrade to `>= 0.21.4` to clear `GHSA-cph5-m8f7-6c5x`.\n* **`lodash`**: Upgrade `lodash` to `>= 4.17.21` to resolve `GHSA-35jh-r3h4-6jhm`.\n\n#### 3. Verification\n* Run contract tests against `GET /v1/orders` and `POST /v1/orders` ensuring `user_id` and `x-tenant-id` requirements and `idempotency-key` headers are successfully re-established.\n* Run `npm audit` (or equivalent dependency checker) to confirm `GHSA-cph5-m8f7-6c5x` and `GHSA",
+      "turns": [
+        {
+          "turn": 1,
+          "prompt": "Audit release PR risk",
+          "traceId": "e80437ce92ea42c89cd8e0975841473d",
+          "conversationId": "repo-triage-d857f11a2102",
+          "latencyMs": 1758,
+          "inputTokens": 1456,
+          "outputTokens": 313,
+          "totalTokens": 1769,
+          "toolCalls": 3,
+          "toolErrors": 0,
+          "summary": "### 1. Breaking Changes\n* **`GET /v1/orders`**:\n  * Removed required query parameter `user_id` and header parameter `x-tenant-id`.\n  * Added required query parameter `account_id`.\n  * Response field `user_id` renamed to `account_id` (via `components.schemas.Order`).\n* **`POST /v1/orders`**:\n  * Removed required header parameter `idempotency-key`.\n  * Request body and 201 response field `user_id` renamed to `account_id`.\n\n### 2. Dependency Vulnerabilities\n* **`axios@0.21.1`**: Advisory `GHSA-cph5-m8f7-6c5x` (Moderate) — requires upgrade to `>= 0.21.4`.\n* **`lodash@4.17.20`**: Advisory `GHSA-35jh-r3h4-6jhm` (High) — requires upgrade to `>= 4.17.21`.\n\n### 3. Triage Recommendation\n**BLOCK**. This PR introduces severe API breaking changes (parameter removals and field renames across `GET /v1/orders` and `POST /v1/orders`) and carries unresolved high/moderate security advisories in direct dependencies (`axios`, `lodash`). Do not merge until breaking changes are versioned/documented and vulnerabilities are patched."
+        },
+        {
+          "turn": 2,
+          "prompt": "Generate rollback plan for breaking route",
+          "traceId": "d2c6430725b64488b9fbd3dea10dcccc",
+          "conversationId": "repo-triage-d857f11a2102",
+          "latencyMs": 2240,
+          "inputTokens": 375,
+          "outputTokens": 446,
+          "totalTokens": 821,
+          "toolCalls": 0,
+          "toolErrors": 0,
+          "summary": "### Rollback Plan: Breaking Route & Vulnerability Reversion\n\nIf the deployment has already occurred or must be immediately reverted due to the breaking changes and dependency risks identified in the prior audit, execute the following steps:\n\n#### 1. Immediate Traffic Reversion\n* **Revert Deployment:** Roll back the service to the previous immutable release/tag prior to this PR.\n* **Client SDK / Integration Notice:** Notify downstream consumers immediately that `GET /v1/orders` and `POST /v1/orders` have reverted to expecting the previous contracts:\n  * **`GET /v1/orders`**: Restore required query parameter `user_id` and header parameter `x-tenant-id`; remove query parameter `account_id`. Restore response field `account_id` back to `user_id`.\n  * **`POST /v1/orders`**: Restore required header parameter `idempotency-key`. Restore request body and 201 response field `account_id` back to `user_id`.\n\n#### 2. Dependency Downgrade / Patch Fix\nIf rolling back the entire deployment is not immediately feasible, hotfix the dependencies in the current branch:\n* **`axios`**: Downgrade or pin `axios` to `< 0.21.1` temporarily or apply the patch upgrade to `>= 0.21.4` to clear `GHSA-cph5-m8f7-6c5x`.\n* **`lodash`**: Upgrade `lodash` to `>= 4.17.21` to resolve `GHSA-35jh-r3h4-6jhm`.\n\n#### 3. Verification\n* Run contract tests against `GET /v1/orders` and `POST /v1/orders` ensuring `user_id` and `x-tenant-id` requirements and `idempotency-key` headers are successfully re-established.\n* Run `npm audit` (or equivalent dependency checker) to confirm `GHSA-cph5-m8f7-6c5x` and `GHSA"
+        }
+      ],
+      "timestamp": "2026-12-23T01:45:05.260Z"
+    },
+    "buggy": {
+      "mode": "buggy",
+      "llmMode": "live-gemini",
+      "model": "gemini-3.5-flash-lite",
+      "system": "gemini",
+      "conversationId": null,
+      "traceIds": [
+        "1663c02c6a1947d9bd5c52f3494bfcc9",
+        "1fd149701ef14d9fb624181ed293e9ba"
+      ],
+      "latencyMs": 20993,
+      "inputTokens": 103432,
+      "outputTokens": 2400,
+      "totalTokens": 105832,
+      "lockfileBytesInPrompt": 44277,
+      "brokenToolRetries": 4,
+      "toolCallsTotal": 6,
+      "toolErrorsTotal": 4,
+      "breakingChanges": [
+        {
+          "kind": "removed_required_parameter",
+          "location": "GET /v1/orders",
+          "detail": "Removed required query parameter 'user_id'",
+          "before": "query:user_id"
+        },
+        {
+          "kind": "removed_required_parameter",
+          "location": "GET /v1/orders",
+          "detail": "Removed required header parameter 'x-tenant-id'",
+          "before": "header:x-tenant-id"
+        },
+        {
+          "kind": "removed_required_parameter",
+          "location": "POST /v1/orders",
+          "detail": "Removed required header parameter 'idempotency-key'",
+          "before": "header:idempotency-key"
+        },
+        {
+          "kind": "request_field_rename",
+          "location": "POST /v1/orders requestBody",
+          "detail": "Field 'user_id' renamed to 'account_id'",
+          "before": "user_id",
+          "after": "account_id"
+        },
+        {
+          "kind": "response_field_rename",
+          "location": "POST /v1/orders response[201]",
+          "detail": "Field 'user_id' renamed to 'account_id'",
+          "before": "user_id",
+          "after": "account_id"
+        },
+        {
+          "kind": "response_field_rename",
+          "location": "components.schemas.Order",
+          "detail": "Field 'user_id' renamed to 'account_id'",
+          "before": "user_id",
+          "after": "account_id"
+        }
+      ],
+      "advisoryHits": [],
+      "rollbackPlan": "### Rollback Plan: `/v1/orders`\n\n**1. Immediate Action**\n* Revert the deployment to the previous stable container image/commit immediately to restore the original request/response contract for `/v1/orders`.\n\n**2. Traffic Mitigation**\n* If immediate full rollback is not possible, apply API Gateway / Reverse Proxy (e.g., Kong, NGINX, Envoy) rewrite rules to route `/v1/orders` traffic to a fallback handler or temporary deprecation proxy that mimics the previous schema.\n\n**3. State & Database Verification**\n* Check audit logs and the database for any partially written or malformed payloads originating from the breaking change on `/v1/orders`.\n* Run data migration down-scripts if the breaking route introduced schema alterations that are incompatible with the previous code version.\n\n**4. Client Notification & Monitoring**\n* Notify consuming teams/services that a rollback has been executed for `/v1/orders`.\n* Monitor error rates (HTTP 4xx/5xx) and latency on `/v1/orders` until metrics return to baseline levels.",
+      "turns": [
+        {
+          "turn": 1,
+          "prompt": "Audit release PR risk",
+          "traceId": "1663c02c6a1947d9bd5c52f3494bfcc9",
+          "conversationId": null,
+          "latencyMs": 17814,
+          "inputTokens": 103367,
+          "outputTokens": 2170,
+          "totalTokens": 105537,
+          "toolCalls": 6,
+          "toolErrors": 4,
+          "summary": "### **Release Risk Triage Report**\n\n#### **1. Breaking Changes & API Contract Risks**\n* **`GET /v1/orders`**:\n  * Removed required header parameter `x-tenant-id`.\n  * Removed required query parameter `user_id`.\n  * Added required query parameter `account_id`.\n  * Response items schema (`components.schemas.Order`) renamed `user_id` to `account_id`.\n* **`POST /v1/orders`**:\n  * Removed required header parameter `idempotency-key`.\n  * Request body and `201 Created` response field `user_id` renamed to `account_id`.\n  * Required body parameter `user_id` replaced with `account_id`.\n\n#### **2. Security Advisories**\n* **No known dependency advisories** found for the current package set (`lodash` updated to `4.17.20`, `zod` added at `3.23.8`, `axios` `0.21.1`, `express` `4.19.2`).\n\n#### **3. Actionable Triage Recommendation**\n* **Status**: **HIGH RISK / BLOCKING**\n* **Summary**: This PR introduces multiple critical breaking changes to the order routes (`GET /v1/orders`, `POST /v1/orders`), including parameter renames (`user_id` $\\rightarrow$ `account_id`), removal of authentication/idempotency headers (`x-tenant-id`, `idempotency-key`), and schema alterations. \n* **Next Steps**: \n  1. Confirm whether these breaking changes coincide with a major API version bump (`v2`).\n  2. Notify consuming clients of the updated query parameters and renamed payload fields (`account_id`).\n  3. Ensure dependent services are updated to handle the removal of `x-tenant-id` and `idempotency-key`."
+        },
+        {
+          "turn": 2,
+          "prompt": "Generate rollback plan for breaking route",
+          "traceId": "1fd149701ef14d9fb624181ed293e9ba",
+          "conversationId": null,
+          "latencyMs": 3178,
+          "inputTokens": 65,
+          "outputTokens": 230,
+          "totalTokens": 295,
+          "toolCalls": 0,
+          "toolErrors": 0,
+          "summary": "### Rollback Plan: `/v1/orders`\n\n**1. Immediate Action**\n* Revert the deployment to the previous stable container image/commit immediately to restore the original request/response contract for `/v1/orders`.\n\n**2. Traffic Mitigation**\n* If immediate full rollback is not possible, apply API Gateway / Reverse Proxy (e.g., Kong, NGINX, Envoy) rewrite rules to route `/v1/orders` traffic to a fallback handler or temporary deprecation proxy that mimics the previous schema.\n\n**3. State & Database Verification**\n* Check audit logs and the database for any partially written or malformed payloads originating from the breaking change on `/v1/orders`.\n* Run data migration down-scripts if the breaking route introduced schema alterations that are incompatible with the previous code version.\n\n**4. Client Notification & Monitoring**\n* Notify consuming teams/services that a rollback has been executed for `/v1/orders`.\n* Monitor error rates (HTTP 4xx/5xx) and latency on `/v1/orders` until metrics return to baseline levels."
+        }
+      ],
+      "timestamp": "2026-12-23T01:45:53.671Z"
+    }
+  }
+}

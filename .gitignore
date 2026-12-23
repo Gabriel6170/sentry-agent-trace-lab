@@ -1,0 +1,9 @@
+.env
+.env.*
+!.env.example
+node_modules/
+dist/
+*.log
+DEVTO_DRAFT.md
+PITCH_DRAFTDEV.md
+PITCH_SMASHING.md
